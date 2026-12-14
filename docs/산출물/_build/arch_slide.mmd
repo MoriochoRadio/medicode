@@ -1,0 +1,22 @@
+flowchart TB
+    U["사용자 브라우저<br/>담당자 · 승인자 · 관리자"]
+    F["파일 올리기(화면)<br/>표준코드 CSV · 입찰 내역서<br/>제조사 변경 안내"]
+    subgraph APP["Spring Boot 4.1.3 앱 하나 (Java 17)"]
+        direction LR
+        SEC["Spring Security<br/>로그인 · 역할 · CSRF<br/>제안자≠승인자"]
+        WEB["Controller<br/>업무 화면 /app<br/>JSON API"]
+        SVC["Service<br/>연결 · 점검 · 승인<br/>재점검 · 감사 이력"]
+        MAP["MyBatis<br/>SQL(XML)"]
+        JOB["Spring Batch<br/>표준코드 적재 · 자동 연결<br/>재점검 · 식약처 수집"]
+        SEC --> WEB --> SVC --> MAP
+        SVC --> JOB --> MAP
+    end
+    DB[("MariaDB 11.8<br/>업무 테이블 19<br/>감사 이력은 추가만")]
+    EXT["공공데이터포털<br/>식약처 공급중단 · 회수 API"]
+    U -- "세션 로그인" --> APP
+    F -. "업로드" .-> APP
+    APP -- "JDBC (MyBatis)" --> DB
+    APP -- "HTTPS · 매일 06:00 (Batch)" --> EXT
+    style DB fill:#DDEBF7,stroke:#2F5597
+    style EXT fill:#FFF2CC,stroke:#BF9000
+    style F fill:#F2F2F2,stroke:#7F7F7F

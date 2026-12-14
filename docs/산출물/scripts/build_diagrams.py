@@ -89,6 +89,100 @@ def diagrams():
     style EXT fill:#FFF2CC,stroke:#BF9000
     style F fill:#F2F2F2,stroke:#7F7F7F"""
 
+    # 발표PPT 예비 장용 승인 순서(seq_approve를 승인 부분만, 단계 번호는 장 오른쪽 설명과 같음)
+    g["seq_slide"] = """%%{init: {"sequence": {"mirrorActors": false, "messageMargin": 18, "boxMargin": 4, "actorMargin": 120}}}%%
+sequenceDiagram
+    actor AP as 승인자
+    participant S as 서버 (ProposalService)
+    participant DB as MariaDB
+    AP->>S: [승인] 요청
+    S->>DB: ① 품목 연결 잠금 (자동 연결과 겹치지 않게)
+    alt 본인 제안 · 확인 실패 · 이미 결재
+        S-->>AP: 403 · 422 · 409 로 거절 (반영 없음)
+    else 통과 (한 트랜잭션)
+        S->>DB: ② 새 연결로 교체, 이전 연결은 보존
+        S->>DB: ③ 제안 상태 승인
+        S->>DB: ④ 감사 이력 추가 (누가 · 언제 · 왜)
+        S->>DB: ⑤ 목록 전체 재점검, 결과 갱신
+        S-->>AP: 재점검 결과
+    end"""
+
+    # 발표PPT 예비 장용 ERD: 테이블 이름과 주요 관계만(칸·사용자·기록 테이블은 6.2 ERD에)
+    g["erd_slide"] = """%%{init: {"themeVariables": {"fontSize": "26px"}, "flowchart": {"nodeSpacing": 18, "rankSpacing": 40}}}%%
+flowchart LR
+    subgraph G1["기준정보 (심평원)"]
+        direction TB
+        VER["std_code_version<br/>표준코드 판(기준일)"]
+        STD["std_code<br/>표준코드 행(원본 그대로)"]
+        CMP["std_compare<br/>두 판 비교 집계"]
+    end
+    subgraph G2["병원 목록"]
+        direction TB
+        NOT["bid_notice<br/>입찰 공고"]
+        BI["bid_item<br/>공고의 품목 행"]
+        HI["hospital_item<br/>원내코드 기준 품목"]
+        YL["year_list<br/>연도별 목록"]
+    end
+    subgraph G3["바깥 변경"]
+        direction TB
+        MF["mfds_fetch<br/>식약처 수집 기록"]
+        MN["mfds_notice<br/>공급중단 · 회수 원문"]
+        MC["maker_change<br/>제조사 변경 안내"]
+    end
+    subgraph G4["점검"]
+        direction TB
+        RULE["check_rule<br/>점검 규칙 10개"]
+        RUN["check_run<br/>점검 실행 한 번"]
+        RES["check_result<br/>검토 대상 · 처리 상태"]
+    end
+    subgraph G5["연결 · 처리"]
+        direction TB
+        PRO["link_proposal<br/>연결 변경 제안 · 결재"]
+        LNK["item_link<br/>원내 품목 ↔ 표준코드<br/>(이전 연결 보존)"]
+    end
+    VER --> STD
+    VER --> CMP
+    NOT --> BI
+    NOT --> HI
+    MF --> MN
+    HI -- "대상 품목" --> RES
+    RULE --> RES
+    RUN --> RES
+    MN -- "공지 원문" --> RES
+    RES -- "출발 검토" --> PRO
+    PRO -- "승인 반영" --> LNK
+    HI -- "연결" --> LNK
+    VER -- "판정 판" --> LNK
+    style G1 fill:#EEF4E8,stroke:#9BBB7F
+    style G2 fill:#FFF8E5,stroke:#D9B860
+    style G3 fill:#E8F6F8,stroke:#7FBFCB
+    style G4 fill:#F1EEF8,stroke:#A99BCF
+    style G5 fill:#FCEFE8,stroke:#E0A27F"""
+
+    # 발표PPT 예비 장용: 같은 구성도를 위→아래로 (가로로 긴 arch_context는 장에 넣으면 글자가 작아짐)
+    g["arch_slide"] = """flowchart TB
+    U["사용자 브라우저<br/>담당자 · 승인자 · 관리자"]
+    F["파일 올리기(화면)<br/>표준코드 CSV · 입찰 내역서<br/>제조사 변경 안내"]
+    subgraph APP["Spring Boot 4.1.3 앱 하나 (Java 17)"]
+        direction LR
+        SEC["Spring Security<br/>로그인 · 역할 · CSRF<br/>제안자≠승인자"]
+        WEB["Controller<br/>업무 화면 /app<br/>JSON API"]
+        SVC["Service<br/>연결 · 점검 · 승인<br/>재점검 · 감사 이력"]
+        MAP["MyBatis<br/>SQL(XML)"]
+        JOB["Spring Batch<br/>표준코드 적재 · 자동 연결<br/>재점검 · 식약처 수집"]
+        SEC --> WEB --> SVC --> MAP
+        SVC --> JOB --> MAP
+    end
+    DB[("MariaDB 11.8<br/>업무 테이블 19<br/>감사 이력은 추가만")]
+    EXT["공공데이터포털<br/>식약처 공급중단 · 회수 API"]
+    U -- "세션 로그인" --> APP
+    F -. "업로드" .-> APP
+    APP -- "JDBC (MyBatis)" --> DB
+    APP -- "HTTPS · 매일 06:00 (Batch)" --> EXT
+    style DB fill:#DDEBF7,stroke:#2F5597
+    style EXT fill:#FFF2CC,stroke:#BF9000
+    style F fill:#F2F2F2,stroke:#7F7F7F"""
+
     g["arch_request"] = """flowchart TB
     B["브라우저: [승인] 버튼"] -->|"POST /api/proposals/7/approve + X-CSRF-TOKEN"| F1
     F1["Security Filter Chain<br/>세션 확인 · CSRF 확인 · URL 역할(APPROVER·ADMIN)"] --> C1
