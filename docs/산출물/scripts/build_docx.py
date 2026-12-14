@@ -153,7 +153,7 @@ def dev_body():
         ("img", "arch_request.png", 12.0, "[그림 4] 요청 처리 흐름(승인 예)"),
         ("l", "구현 언어", "Java 17, SQL(MariaDB), HTML·CSS·JavaScript(업무 화면 /app, Thymeleaf 화면)"),
         ("l", "사용 기술", "Spring Boot 4.1.3(Web MVC · Security · Batch · Validation), Thymeleaf, MyBatis 4.1.0, MariaDB 11.8, Flyway, "
-                      "Apache POI, Commons CSV, RestClient(공공데이터포털), JUnit 5 · Testcontainers"),
+                      "Apache POI, Commons CSV, RestClient(공공데이터포털), JUnit 6 · Testcontainers"),
         ("l", "사용 도구", "IntelliJ IDEA, Gradle Wrapper, Docker Desktop(Compose), Git · GitHub(PR · Actions CI), Slack"),
         ("h", "5. 결론(기대사항)"),
         ("t", "병원 약품 마스터의 어긋남을 규칙으로 찾아 근거와 함께 보여 주고, 두 사람 확인(제안자 ≠ 승인자)과 추가만 되는 감사 이력으로 "

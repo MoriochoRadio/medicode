@@ -94,7 +94,7 @@ def diagrams():
     F1["Security Filter Chain<br/>세션 확인 · CSRF 확인 · URL 역할(APPROVER·ADMIN)"] --> C1
     C1["ProposalController.approve()<br/>@PreAuthorize · 입력 확인(@Valid)"] --> S1
     S1["ProposalService.approve() @Transactional<br/>① 제안자 = 결재자면 403<br/>② 승인 전 확인 3가지 실패면 422"] --> S2
-    S2["같은 트랜잭션<br/>item_link 현재 연결 교체 · 이전 연결 폐기 보존<br/>link_proposal 상태 APPROVED<br/>AuditService.record(APPROVE · LINK_APPLY)<br/>그 품목 재점검(RecheckService)"] --> M1
+    S2["같은 트랜잭션<br/>item_link 현재 연결 교체 · 이전 연결 폐기 보존<br/>link_proposal 상태 APPROVED<br/>AuditService.record(APPROVE · LINK_APPLY)<br/>목록 전체 재점검(CheckService)"] --> M1
     M1["MyBatis Mapper(XML SQL)"] --> DB[("MariaDB")]
     S2 --> R["JSON 응답: 재점검 결과(예: CHK-004 해소)"] --> B
     F1 -.->|"권한 없음 → 403 + 감사 기록(FORBIDDEN)"| B
@@ -115,7 +115,7 @@ def diagrams():
         direction TB
         BR["feature/담당-기능 브랜치"]
         PR["Pull Request → develop<br/>본인 확인 후 Squash 합치기"]
-        CI["GitHub Actions CI<br/>충돌 표시 검사 · ./gradlew build<br/>JUnit 5 + Testcontainers(MariaDB 11.8)"]
+        CI["GitHub Actions CI<br/>충돌 표시 검사 · ./gradlew build<br/>JUnit 6 + Testcontainers(MariaDB 11.8)"]
         MAIN["main · 기준선 태그<br/>v1.0.0-rc(12-09) · v1.0.0(12-11)"]
         BR --> PR --> CI
         PR --> MAIN
@@ -158,7 +158,7 @@ def diagrams():
     actor AP as 승인자
     participant C as ProposalController
     participant P as ProposalService
-    participant R as RecheckService
+    participant R as CheckService
     participant DB as MariaDB
     participant A as AuditService
     ST->>C: POST /api/proposals (품목, 새 보험코드, 근거)
@@ -167,16 +167,19 @@ def diagrams():
     P->>A: PROPOSE 기록
     AP->>C: POST /api/proposals/{id}/approve
     C->>P: approve()
+    P->>DB: 연결 잠금(자동 연결과 겹치지 않게)
     alt 제안자 = 승인자
         P-->>AP: 403 (+ FORBIDDEN 기록)
     else 승인 전 확인 실패(9자리·현재 판·취소/종료)
         P-->>AP: 422 PRECHECK_FAILED
+    else 그사이 다른 사람이 결재
+        P-->>AP: 409 CONFLICT
     else 통과
         Note over P,DB: 한 트랜잭션
         P->>DB: item_link 현재 연결 교체, 이전 연결 retired_at
         P->>DB: link_proposal APPROVED
         P->>A: APPROVE · LINK_APPLY 기록
-        P->>R: 그 품목만 재점검
+        P->>R: 목록 전체 재점검(+ 식약처 공지 다시 대조)
         R->>DB: check_result 갱신(해소 등), check_run
         P-->>AP: 200 재점검 결과
     end"""

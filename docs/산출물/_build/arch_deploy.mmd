@@ -13,7 +13,7 @@ flowchart LR
         direction TB
         BR["feature/담당-기능 브랜치"]
         PR["Pull Request → develop<br/>본인 확인 후 Squash 합치기"]
-        CI["GitHub Actions CI<br/>충돌 표시 검사 · ./gradlew build<br/>JUnit 5 + Testcontainers(MariaDB 11.8)"]
+        CI["GitHub Actions CI<br/>충돌 표시 검사 · ./gradlew build<br/>JUnit 6 + Testcontainers(MariaDB 11.8)"]
         MAIN["main · 기준선 태그<br/>v1.0.0-rc(12-09) · v1.0.0(12-11)"]
         BR --> PR --> CI
         PR --> MAIN

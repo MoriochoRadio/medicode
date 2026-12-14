@@ -4,7 +4,7 @@ sequenceDiagram
     actor AP as 승인자
     participant C as ProposalController
     participant P as ProposalService
-    participant R as RecheckService
+    participant R as CheckService
     participant DB as MariaDB
     participant A as AuditService
     ST->>C: POST /api/proposals (품목, 새 보험코드, 근거)
@@ -13,16 +13,19 @@ sequenceDiagram
     P->>A: PROPOSE 기록
     AP->>C: POST /api/proposals/{id}/approve
     C->>P: approve()
+    P->>DB: 연결 잠금(자동 연결과 겹치지 않게)
     alt 제안자 = 승인자
         P-->>AP: 403 (+ FORBIDDEN 기록)
     else 승인 전 확인 실패(9자리·현재 판·취소/종료)
         P-->>AP: 422 PRECHECK_FAILED
+    else 그사이 다른 사람이 결재
+        P-->>AP: 409 CONFLICT
     else 통과
         Note over P,DB: 한 트랜잭션
         P->>DB: item_link 현재 연결 교체, 이전 연결 retired_at
         P->>DB: link_proposal APPROVED
         P->>A: APPROVE · LINK_APPLY 기록
-        P->>R: 그 품목만 재점검
+        P->>R: 목록 전체 재점검(+ 식약처 공지 다시 대조)
         R->>DB: check_result 갱신(해소 등), check_run
         P-->>AP: 200 재점검 결과
     end

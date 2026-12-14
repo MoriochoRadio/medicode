@@ -316,7 +316,7 @@ STACK = [
     ("Database (DB)", ["MariaDB 11.8 (Docker)", "앱 계정 · 관리 계정 분리", "audit_log 트리거 보호"]),
     ("Runtime (실행환경)", ["Java 17 (Gradle Toolchain)", "Embedded Tomcat (내장 WAS)"]),
     ("파일 · 외부 연동", ["Apache POI (xlsx)", "Commons CSV (cp949)", "RestClient → 공공데이터포털"]),
-    ("Build & Test (빌드·시험)", ["Gradle", "JUnit 5", "Testcontainers (MariaDB 11.8)", "MockMvc"]),
+    ("Build & Test (빌드·시험)", ["Gradle", "JUnit 6", "Testcontainers (MariaDB 11.8)", "MockMvc"]),
     ("DevOps (형상관리)", ["Git · GitHub", "GitHub Actions (CI)", "Docker Compose", "기준선 태그"]),
     ("Dev Tools · OS", ["IntelliJ IDEA", "Docker Desktop", "Windows 11 (개발 · 시연 PC)"]),
 ]
