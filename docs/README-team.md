@@ -9,9 +9,9 @@
 | 순서 | 문서 | 내용 | 걸리는 시간 |
 |---|---|---|---|
 | 1 | 이 README | 무엇을 만드는지, 폴더 구조, 누가 무엇을 맡는지 | 5분 |
-| 2 | [DEVELOPMENT.md](DEVELOPMENT.md) | 내 PC에서 실행하기, 비밀값, DB 계정, DB 구조 바꾸는 법, 시험 | 15분 + 첫 실행 |
-| 3 | [CONTRIBUTING.md](CONTRIBUTING.md) | 브랜치 → 커밋 → PR → 합치기 (Git이 처음이면 이 문서대로 따라 하기) | 10분 |
-| 4 | [AGENTS.md](AGENTS.md) | 팀 공통 규칙. **AI 도구(Claude Code, Codex, Cursor 등)도 이 파일을 읽고 따릅니다** | 5분 |
+| 2 | [DEVELOPMENT.md](../DEVELOPMENT.md) | 내 PC에서 실행하기, 비밀값, DB 계정, DB 구조 바꾸는 법, 시험 | 15분 + 첫 실행 |
+| 3 | [CONTRIBUTING.md](../CONTRIBUTING.md) | 브랜치 → 커밋 → PR → 합치기 (Git이 처음이면 이 문서대로 따라 하기) | 10분 |
+| 4 | [AGENTS.md](../AGENTS.md) | 팀 공통 규칙. **AI 도구(Claude Code, Codex, Cursor 등)도 이 파일을 읽고 따릅니다** | 5분 |
 
 ## 무엇을 만드나
 
@@ -63,7 +63,7 @@ Copy-Item .env.example .env      # 메모장으로 열어 빈칸 채우기 (DEVE
 
 - 앱 <http://localhost:8081> · DB `127.0.0.1:3309` (앱을 실행하면 Docker로 자동으로 뜹니다)
 - 시험: `.\gradlew.bat test` (Docker로 시험용 DB를 따로 띄워서 내 DB는 건드리지 않습니다)
-- 막히면 [DEVELOPMENT.md 8절 "자주 막히는 것"](DEVELOPMENT.md#8-자주-막히는-것)
+- 막히면 [DEVELOPMENT.md 8절 "자주 막히는 것"](../DEVELOPMENT.md#8-자주-막히는-것)
 
 ## 폴더 구조
 
@@ -114,7 +114,7 @@ medicode/
 | BL-3 기능 동결 | 12-09 정오 | develop → main, 태그 `v1.0.0-rc` |
 | BL-4 제출 | 12-11 | main 태그 `v1.0.0` |
 
-12-06에 D가 A·B·C 몫까지 먼저 만들어 Must 흐름을 실제 데이터로 한 번 돌렸습니다(베이스라인). 무엇을·어떻게·어디까지 했는지는 [docs/베이스라인_진행정리.md](docs/베이스라인_진행정리.md)를 봅니다. 각 담당은 이 코드를 이어받아 다듬고 시험·발표를 맡습니다.
+12-06에 D가 A·B·C 몫까지 먼저 만들어 Must 흐름을 실제 데이터로 한 번 돌렸습니다(베이스라인). 무엇을·어떻게·어디까지 했는지는 [docs/베이스라인_진행정리.md](베이스라인_진행정리.md)를 봅니다. 각 담당은 이 코드를 이어받아 다듬고 시험·발표를 맡습니다.
 
 - [x] 뼈대: 로그인·로그아웃, 역할 3개, 5번 실패 시 10분 잠금, 감사 이력, 공통 화면 틀
 - [x] 기반: 비밀값 `.env` 통합, DB 계정 분리(관리·앱), 감사 이력 수정·삭제 차단, Flyway 규칙, 자동 시험(Testcontainers) + GitHub Actions
@@ -127,7 +127,7 @@ medicode/
 
 ## 데이터
 
-원본은 각자 `data/raw/` 에 받습니다. 이 폴더는 저장소에 올라가지 않습니다. 받는 곳과 파일 이름은 [data/README.md](data/README.md)를 봅니다.
+원본은 각자 `data/raw/` 에 받습니다. 이 폴더는 저장소에 올라가지 않습니다. 받는 곳과 파일 이름은 [data/README.md](../data/README.md)를 봅니다.
 
 | 데이터 | 받는 곳 |
 |---|---|
@@ -140,11 +140,11 @@ medicode/
 - `data/raw/` 의 원본 CSV·엑셀, DB 덤프
 - 병원 자료에 나오는 직원 이름, 실제 환자 정보
 
-`.gitignore` 가 막고 있지만 커밋 전에 `git status` 로 한 번 더 봅니다. 실수로 올렸다면 [CONTRIBUTING.md 7절](CONTRIBUTING.md#7-이럴-땐-이렇게)대로 합니다.
+`.gitignore` 가 막고 있지만 커밋 전에 `git status` 로 한 번 더 봅니다. 실수로 올렸다면 [CONTRIBUTING.md 7절](../CONTRIBUTING.md#7-이럴-땐-이렇게)대로 합니다.
 
 ## AI 도구
 
-팀 규칙은 [AGENTS.md](AGENTS.md) 한 곳에 있고, 도구가 자동으로 읽습니다.
+팀 규칙은 [AGENTS.md](../AGENTS.md) 한 곳에 있고, 도구가 자동으로 읽습니다.
 
 | 도구 | 읽는 파일 |
 |---|---|
